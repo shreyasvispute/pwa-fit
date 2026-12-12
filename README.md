@@ -2,6 +2,21 @@
 
 Personal Push / Pull / Legs workout tracker. Mobile-first, single-user, local-only data. Runs as a PWA in the browser **and** as a native iOS app via Capacitor.
 
+## Demo
+
+<p align="center">
+  <img src="docs/demo.gif" alt="Comic Fit demo: home, a Push workout, history, and the Comic theme" width="260">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/home.png" alt="Home" width="150">
+  <img src="docs/screenshots/workout.png" alt="Push workout" width="150">
+  <img src="docs/screenshots/history.png" alt="History" width="150">
+  <img src="docs/screenshots/comic-theme.png" alt="Comic theme" width="150">
+</p>
+
+Also available as an [MP4](docs/demo.mp4).
+
 ## Stack
 
 - **Vite + React 18 + TypeScript** (strict)

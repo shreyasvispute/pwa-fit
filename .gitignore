@@ -22,3 +22,6 @@ PPL-Workout-App-Handoff.docx
 
 # TypeScript build info
 *.tsbuildinfo
+
+# Local Claude Code config
+.claude/
