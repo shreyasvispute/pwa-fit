@@ -1,0 +1,247 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* -----------------------------------------------------------
+   THEMES — every color/shadow/radius/font is theme-driven via
+   CSS variables. Switch by setting `data-theme` on <html>.
+   See src/lib/theme.ts.
+   ----------------------------------------------------------- */
+
+:root,
+:root[data-theme='default'] {
+  /* Duolingo-inspired light palette (RGB triplets, no commas — for `rgb(... / <alpha>)`). */
+  --c-ink: 15 23 42;
+  --c-ink-soft: 71 85 105;
+  --c-ink-muted: 148 163 184;
+  --c-surface: 255 255 255;
+  --c-surface-alt: 248 250 252;
+  --c-surface-sunken: 241 245 249;
+  --c-brand: 34 197 94;
+  --c-brand-deep: 22 163 74;
+  --c-brand-soft: 220 252 231;
+  --c-accent-orange: 249 115 22;
+  --c-accent-purple: 139 92 246;
+  --c-accent-blue: 59 130 246;
+  --c-line: 226 232 240;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, Inter, 'Segoe UI', Roboto, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, Inter, sans-serif;
+
+  --r-2xl: 1.25rem;
+  --r-3xl: 1.75rem;
+
+  --shadow-card: 0 1px 0 rgba(15, 23, 42, 0.04), 0 4px 16px -4px rgba(15, 23, 42, 0.06);
+  --shadow-edge: 0 4px 0 0 #16a34a;
+  --shadow-edge-muted: 0 3px 0 0 #cbd5e1;
+  --shadow-pop: 0 8px 28px -6px rgba(34, 197, 94, 0.35);
+
+  --page-bg: #f8fafc;
+}
+
+:root[data-theme='comic'] {
+  /* Marvel-style comic book: classic red/yellow/blue on cream, ink-black borders. */
+  --c-ink: 10 10 10;            /* near-black ink */
+  --c-ink-soft: 50 50 60;
+  --c-ink-muted: 110 110 120;
+  --c-surface: 255 251 240;     /* cream paper */
+  --c-surface-alt: 255 244 214; /* aged comic page */
+  --c-surface-sunken: 248 232 188;
+  --c-brand: 220 38 38;         /* hero red */
+  --c-brand-deep: 153 27 27;
+  --c-brand-soft: 254 226 226;
+  --c-accent-orange: 245 158 11;  /* helmet yellow */
+  --c-accent-purple: 30 58 138;   /* deep hero blue (used as the "purple" slot) */
+  --c-accent-blue: 37 99 235;     /* electric blue */
+  --c-line: 0 0 0;                 /* hard ink outline */
+
+  --font-sans: -apple-system, BlinkMacSystemFont, Inter, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Bangers', 'Impact', 'Arial Black', sans-serif;
+
+  --r-2xl: 10px;
+  --r-3xl: 14px;
+
+  /* Inked panels: hard black drop shadow, no soft blur. */
+  --shadow-card: 4px 4px 0 0 #000;
+  --shadow-edge: 0 5px 0 0 #000;
+  --shadow-edge-muted: 0 3px 0 0 #000;
+  --shadow-pop: 0 0 0 3px #000, 6px 6px 0 0 #fbbf24;
+
+  --page-bg: #fff4d6;
+}
+
+@layer base {
+  html, body, #root {
+    height: 100%;
+    background: var(--page-bg);
+  }
+  body {
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+    color: rgb(var(--c-ink));
+    font-family: var(--font-sans);
+  }
+  /* iOS safe areas */
+  .safe-top { padding-top: max(env(safe-area-inset-top), 12px); }
+  .safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 12px); }
+
+  /* Comic-only flourishes ------------------------------------------------- */
+  /* Halftone dot wash on the page background — instantly says "comic book". */
+  :root[data-theme='comic'] body {
+    background-image:
+      radial-gradient(rgba(0, 0, 0, 0.12) 1.2px, transparent 1.4px),
+      var(--page-bg);
+    background-size: 10px 10px;
+    background-attachment: fixed;
+  }
+  /* All cards/buttons get a 2px ink outline, on top of their colored backgrounds. */
+  :root[data-theme='comic'] .border {
+    border-width: 2px !important;
+    border-color: #000 !important;
+  }
+  :root[data-theme='comic'] .border-2 {
+    border-width: 3px !important;
+    border-color: #000 !important;
+  }
+  /* Display headings are big chunky comic letters with a subtle yellow stroke shadow. */
+  :root[data-theme='comic'] .font-display {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    word-spacing: 0.08em;
+    text-shadow: 2px 2px 0 #fbbf24, 3px 3px 0 #000;
+  }
+  /* Hard-shadow buttons actually press down. */
+  :root[data-theme='comic'] .shadow-edge:active {
+    transform: translateY(5px);
+  }
+  /* Replace soft pastel gradients with flat saturated comic-book color panels.
+     A halftone dot overlay is drawn on top via background-image stacking. */
+  :root[data-theme='comic'] .from-orange-100,
+  :root[data-theme='comic'] .from-blue-100,
+  :root[data-theme='comic'] .from-purple-100 {
+    /* Kill Tailwind's gradient: stops collapse to a single solid color, set per accent below. */
+    --tw-gradient-stops: var(--comic-panel, #fde047), var(--comic-panel, #fde047);
+    background-image:
+      radial-gradient(rgba(0, 0, 0, 0.18) 1.4px, transparent 1.6px),
+      linear-gradient(to bottom right, var(--tw-gradient-stops));
+    background-size: 8px 8px, 100% 100%;
+  }
+  :root[data-theme='comic'] .from-orange-100 { --comic-panel: #fbbf24; }   /* hero yellow */
+  :root[data-theme='comic'] .from-blue-100   { --comic-panel: #60a5fa; }   /* hero blue */
+  :root[data-theme='comic'] .from-purple-100 { --comic-panel: #f87171; }   /* hero red-coral */
+  /* Small day-icon tiles (12x12) and pill tags use the flat color directly. */
+  :root[data-theme='comic'] .bg-orange-100 { background-color: #fbbf24; }
+  :root[data-theme='comic'] .bg-blue-100 { background-color: #60a5fa; }
+  :root[data-theme='comic'] .bg-purple-100 { background-color: #f87171; }
+  :root[data-theme='comic'] .text-orange-700,
+  :root[data-theme='comic'] .text-blue-700,
+  :root[data-theme='comic'] .text-purple-700 { color: #000; }
+
+  /* Animations ---------------------------------------------------------- */
+  /* Comic-only: replace the pop animation with a sharper "BAM!" wiggle. */
+  :root[data-theme='comic'] .animate-pop {
+    animation: comicWiggle 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  /* Slight rotation on the hero "Up next" card emoji every few seconds. */
+  :root[data-theme='comic'] .text-5xl {
+    animation: comicHeroBob 2.4s ease-in-out infinite;
+    transform-origin: center;
+    display: inline-block;
+  }
+}
+
+@keyframes comicWiggle {
+  0%   { transform: scale(1) rotate(0deg); }
+  25%  { transform: scale(1.18) rotate(-6deg); }
+  60%  { transform: scale(1.08) rotate(5deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+@keyframes comicHeroBob {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  50%      { transform: rotate(4deg) translateY(-2px); }
+}
+
+/* Comic-burst SFX overlay (POW! BAM! ZAP!) — used by ComicBurst.tsx */
+@keyframes comicBurstIn {
+  0%   { transform: translate(-50%, -50%) rotate(var(--r, 0deg)) scale(0.2); opacity: 0; }
+  35%  { transform: translate(-50%, -50%) rotate(var(--r, 0deg)) scale(1.18); opacity: 1; }
+  55%  { transform: translate(-50%, -50%) rotate(var(--r, 0deg)) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -50%) rotate(var(--r, 0deg)) scale(0.92); opacity: 0; }
+}
+
+/* Panel-slide screen transition.
+   IMPORTANT: this animates `opacity` ONLY. Do NOT add `transform`, `filter`,
+   `clip-path`, `backdrop-filter`, `perspective`, or `will-change: transform`
+   here — any of those on an ancestor turn it into the containing block for
+   `position: fixed` descendants, which breaks the fullscreen WorkoutScreen
+   (it uses `fixed inset-0` and would render at 0×0). */
+@keyframes panelIn {
+  0%   { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes panelInComic {
+  0%   { opacity: 0; }
+  60%  { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+/* Speed-line streaks behind the hero card on press. */
+@keyframes speedLines {
+  0%   { transform: translateX(40px); opacity: 0; }
+  35%  { opacity: 1; }
+  100% { transform: translateX(-100px); opacity: 0; }
+}
+
+/* "Approved" ink stamp on the workout-complete screen. */
+@keyframes inkStamp {
+  0%   { transform: rotate(-25deg) scale(2.6); opacity: 0; }
+  60%  { transform: rotate(-12deg) scale(0.92); opacity: 1; }
+  75%  { transform: rotate(-12deg) scale(1.06); }
+  100% { transform: rotate(-12deg) scale(1); opacity: 1; }
+}
+
+@layer utilities {
+  .tap { transition: transform 80ms ease-out; }
+  .tap:active { transform: scale(0.97); }
+  .no-select { -webkit-user-select: none; user-select: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+
+  /* Route transition wrapper — applied per-route in App.tsx. */
+  .route-enter { animation: panelIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  :root[data-theme='comic'] .route-enter { animation: panelInComic 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+  /* Hero card "speed lines" — only visible in comic theme on :active. */
+  .speed-lines { position: relative; overflow: hidden; isolation: isolate; }
+  :root[data-theme='comic'] .speed-lines:active::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent 0 14px,
+        rgba(0, 0, 0, 0.18) 14px 16px,
+        transparent 16px 30px
+      );
+    mix-blend-mode: multiply;
+    animation: speedLines 480ms ease-out forwards;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Ink-stamp "DONE!" on completion screen (comic only). */
+  .ink-stamp {
+    display: inline-block;
+    border: 4px solid currentColor;
+    padding: 0.35rem 0.9rem;
+    font-family: 'Bangers', 'Impact', 'Arial Black', sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transform-origin: center;
+  }
+  :root[data-theme='comic'] .ink-stamp {
+    animation: inkStamp 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    color: #b91c1c;
+  }
+}
