@@ -15,8 +15,6 @@ Personal Push / Pull / Legs workout tracker. Mobile-first, single-user, local-on
   <img src="docs/screenshots/comic-theme.png" alt="Comic theme" width="150">
 </p>
 
-Also available as an [MP4](docs/demo.mp4).
-
 ## Stack
 
 - **Vite + React 18 + TypeScript** (strict)
